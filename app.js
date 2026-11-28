@@ -1,11 +1,12 @@
 const dialog = document.getElementById("detail");
 
 const liked = JSON.parse(localStorage.getItem("liked") || "[]");
+
 function saveLiked() {
     localStorage.setItem("liked", JSON.stringify(liked));
 }
 
-
+// sortBy : 영화 배열, 키 이름, 내림차순 여부 ⇒ 정렬한 새 배열(원본은 그대로)
 function sortBy(list, key, desc) {
     const copy = [...list];
     copy.sort((a, b) => {
@@ -15,16 +16,16 @@ function sortBy(list, key, desc) {
     if (desc) copy.reverse();
     return copy;
 }
-
+// search : 배열, 검색어 ⇒ 제목에 검색어가 든 새 배열(대소문자, 앞뒤 공백 무시)
 function search(list, keyword) {
     const k = keyword.trim().toLowerCase();
     return list.filter(m => m.title.toLowerCase().includes(k));
 }
-
+// posterUrl : 포스터 경로, 크기 ⇒ TMDB 이미지 주소(문자열)
 function posterUrl(path, size) {
     return "https://image.tmdb.org/t/p/" + size + path;
 }
-
+// renderCards : 영화 배열 ⇒ 보드에 카드 생성(반환값 없음)
 function renderCards(list) {
     const board = document.querySelector(".board");
     board.innerHTML = "";
@@ -44,7 +45,7 @@ function renderCards(list) {
         }
         let poster = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${m.title} 포스터">`;
         if (m.poster === null) {
-            card.classList.add("no poster");
+            card.classList.add("no-poster");
             poster = `<div class="poster-fallback">${m.title[0]}</div>`;
         }
         let heart = "like";
@@ -74,7 +75,7 @@ function renderCards(list) {
 
 
 renderCards(movies);
-
+// getView : 없음 ⇒ 검색어로 거른 뒤 선택 상자 기준으로 정렬한 새 배열
 function getView() {
     const keyword = document.getElementById("q").value;
     const type = document.querySelector('input[name="type"]:checked').value;
@@ -86,7 +87,7 @@ function getView() {
     }
     return sortBy(list, key, key !== "title");
 }
-
+// refresh : 없음 ⇒ 지금 조건으로 다시 그리기(반환값 없음)
 function refresh() {
     renderCards(getView());
 }
@@ -116,7 +117,7 @@ document.querySelector(".board").addEventListener("click", (e) => {
 document.getElementById("closeDetail").addEventListener("click", () => {
     dialog.close();
 });
-
+// openDetail : 제목 ⇒ 상세 대화상자를 채워서 열기(반환값 없음)
 function openDetail(title) {
     const movie = movies.find(m => m.title === title);
     if (!movie) return;
@@ -127,6 +128,3 @@ function openDetail(title) {
     <p>${movie.overview}</p>`;
     dialog.showModal();
 }
-
-
-
